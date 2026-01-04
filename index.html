@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fooocus AI : Free AI Text to Image Generator</title>
+    <meta name="description" content="Generate images from text using Fooocus AI with easy setup, balanced styles, and predictable output quality.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .tilt-card {
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .tilt-card:hover {
+            transform: perspective(1000px) rotateX(2deg) rotateY(2deg) scale(1.02);
+        }
+    </style>
+
+    <!-- Vanta.js Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-crosshairs"></i> Fooocus AI
+        </div>
+        <button class="menu-toggle" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav>
+            <a href="#hero">Home</a>
+            <a href="#playground">Generator</a>
+            <a href="#how-to-use">How it Works</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#faq">FAQ</a>
+            <!-- CTA Button inside Nav for Mobile Layout Integrity -->
+            <a href="#playground" class="btn btn-primary nav-cta">Get Started</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <!-- Layer 1: Background Image -->
+        <div class="hero-bg-image">
+            <img src="images/hero-bg.jpg" alt="Abstract high-tech neural network visualization">
+        </div>
+        
+        <!-- Layer 2: Animation Overlay -->
+        <div id="hero-bg-animation" class="hero-bg-animation"></div>
+        
+        <!-- Layer 3: Dark Overlay -->
+        <div class="hero-overlay"></div>
+        
+        <!-- Layer 4: Content -->
+        <div class="hero-content fade-in-up">
+            <h1>Generate Stunning Images With Fooocus AI</h1>
+            <p>Fooocus AI is designed to focus on image quality. It turns text prompts into clean, well-balanced images with stable styles and minimal setup.</p>
+            <div class="hero-actions">
+                <a href="#playground" class="btn btn-primary">Generate</a>
+                <a href="#how-to-use" class="btn btn-secondary">Learn More</a>
+            </div>
+            
+            <!-- Social Proof / Stats -->
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Fast Generation</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Secure & Private</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>High Quality</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Playground Section -->
+    <section id="playground">
+        <div class="container">
+            <div class="section-header">
+                <h2>Fooocus AI Image Generator</h2>
+                <p>Fooocus AI transforms text prompts into detailed images while maintaining structure, style consistency, and predictable visual output.</p>
+            </div>
+            
+            <div class="playground-grid">
+                <!-- Left: Upload Panel -->
+                <div class="playground-panel upload-panel glass-panel">
+                    <div class="panel-header">
+                        <h4><i class="fa-solid fa-upload"></i> Input Image</h4>
+                        <span class="status-indicator">READY</span>
+                    </div>
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                        <div class="upload-placeholder">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p>Drag & drop or click to upload</p>
+                            <span>PNG, JPG up to 10MB</span>
+                        </div>
+                        <img id="preview-image" class="hidden" alt="Preview">
+                    </div>
+                    <div class="playground-actions">
+                        <button class="btn btn-primary" id="generate-btn" disabled>
+                            <i class="fa-solid fa-wand-magic"></i> Generate
+                        </button>
+                        <button class="btn btn-outline" id="reset-btn">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Right: Result Panel -->
+                <div class="playground-panel result-panel glass-panel">
+                    <div class="panel-header">
+                        <h4><i class="fa-solid fa-image"></i> Result</h4>
+                        <span class="status-indicator" id="result-status">WAITING</span>
+                    </div>
+                    <div class="result-display" id="result-container">
+                        <div class="result-placeholder" id="result-placeholder">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <p>Result will appear here</p>
+                        </div>
+                        <div class="loading-overlay hidden" id="loading-state">
+                            <div class="loading-spinner"></div>
+                            <div class="scanning-line"></div>
+                            <p id="loading-text">PROCESSING...</p>
+                        </div>
+                        <img id="result-image" class="hidden" alt="AI Generated Result">
+                    </div>
+                    <div class="playground-actions">
+                        <button class="btn btn-primary" id="download-btn" disabled>
+                            <i class="fa-solid fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Use Section -->
+    <section id="how-to-use">
+        <div class="container">
+            <div class="section-header">
+                <h2>How to Use Fooocus AI</h2>
+                <p>Create professional AI art in three simple steps.</p>
+            </div>
+            
+            <div class="steps-grid">
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fa-regular fa-keyboard"></i>
+                    </div>
+                    <h3>Describe Your Vision</h3>
+                    <p>Simply type a few words or a sentence describing the image you have in mind. The more detail you add, the closer our AI can get to your idea!</p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                    <h3>Watch the Magic Happen</h3>
+                    <p>Click the 'Generate' button and our creative AI will get to work. It will interpret your words and craft a beautiful, one-of-a-kind image just for you.</p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                    </div>
+                    <h3>Save Your Creation</h3>
+                    <p>Love what you see? You can easily download your new artwork to your device to keep, use, or share with friends and family.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Use / Features Section -->
+    <section id="features" class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why You’ll Love Our Fooocus AI</h2>
+                <p>Precision tools for professional creators.</p>
+            </div>
+            
+            <div class="features-grid bento-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card card-hover">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-tag"></i>
+                    </div>
+                    <h3>Free to Use</h3>
+                    <p>Access all our features completely free of charge. There are no hidden fees, just unlimited creativity with zero restrictions.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="feature-card card-hover">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-wand-sparkles"></i>
+                    </div>
+                    <h3>User-Friendly Interface</h3>
+                    <p>Our simple, intuitive design makes the Fooocus AI tool accessible and easy for everyone to use, even without prior technical experience.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="feature-card card-hover">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h3>Secure Fooocus AI</h3>
+                    <p>Your privacy is our highest priority. Every image is processed safely, guaranteeing your data remains confidential and is never shared.</p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="feature-card card-hover">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <h3>High-Quality Outputs</h3>
+                    <p>Enjoy professional-grade results with exceptional clarity, detail, and color accuracy in every AI-generated output.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <h2>Gallery</h2>
+                <p>Explore what's possible with our precision engine.</p>
+            </div>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item tilt-card">
+                    <img src="images/gallery-cyberpunk.jpg" alt="Portrait of a cyberpunk hacker in a neon-lit alleyway">
+                    <div class="gallery-overlay">
+                        <span>Cyberpunk</span>
+                    </div>
+                </div>
+                <div class="gallery-item tilt-card">
+                    <img src="images/gallery-architecture.jpg" alt="Futuristic eco-brutalism architecture">
+                    <div class="gallery-overlay">
+                        <span>Architecture</span>
+                    </div>
+                </div>
+                <div class="gallery-item tilt-card">
+                    <img src="images/gallery-scifi.jpg" alt="Detailed close-up of a robotic eye">
+                    <div class="gallery-overlay">
+                        <span>Sci-Fi Macro</span>
+                    </div>
+                </div>
+                <div class="gallery-item tilt-card">
+                    <img src="images/gallery-fantasy.jpg" alt="Ethereal spirit wolf made of blue and green smoke">
+                    <div class="gallery-overlay">
+                        <span>Fantasy Art</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials">
+        <div class="container">
+            <div class="section-header">
+                <h2>What People Say about us</h2>
+                <p>Trusted by creators worldwide.</p>
+            </div>
+            
+            <div class="testimonials-grid">
+                <!-- Review 1 -->
+                <div class="testimonial-card">
+                    <div class="quote-mark"><i class="fa-solid fa-quote-left"></i></div>
+                    <p class="review-text">Fooocus AI has completely changed my creative workflow. The quality of the images is just stunning, and it's so easy to get started.</p>
+                    <div class="reviewer-info">
+                        <img src="images/avatar-mia.jpg" alt="Mia" class="testimonial-avatar">
+                        <div class="reviewer-details">
+                            <span class="name">Mia</span>
+                            <span class="role">Digital Artist</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Review 2 -->
+                <div class="testimonial-card">
+                    <div class="quote-mark"><i class="fa-solid fa-quote-left"></i></div>
+                    <p class="review-text">I was looking for a simple AI image tool and found this gem. It's surprisingly powerful, and the Foocus AI version is a game-changer for getting those perfect details.</p>
+                    <div class="reviewer-info">
+                        <img src="images/avatar-ethan.jpg" alt="Ethan" class="testimonial-avatar">
+                        <div class="reviewer-details">
+                            <span class="name">Ethan</span>
+                            <span class="role">Web user from USA</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Review 3 -->
+                <div class="testimonial-card">
+                    <div class="quote-mark"><i class="fa-solid fa-quote-left"></i></div>
+                    <p class="review-text">As a content creator, speed is everything. Fooocus AI lets me generate amazing visuals in seconds, saving me hours of work.</p>
+                    <div class="reviewer-info">
+                        <img src="images/avatar-charlotte.jpg" alt="Charlotte" class="testimonial-avatar">
+                        <div class="reviewer-details">
+                            <span class="name">Charlotte</span>
+                            <span class="role">Content Creator</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq">
+        <div class="container">
+            <div class="section-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Everything you need to know about the platform.</p>
+            </div>
+            
+            <div class="faq-container">
+                <!-- FAQ 1 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What exactly is Fooocus AI?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Fooocus AI is an tool that helps you create best-looking images using AI. You can type a short description to create a new image or apply the Fooocus style to your photo to give it a clean, artistic look.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is Fooocus AI free to use?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, you can use Fooocus AI for free. We offer free access so you can try the image effect and create images without paying. Extra features may be added later, but a free option is always available.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How long does it take to create an image?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>It usually takes only a few seconds. Sometimes it may take a little longer if many people are using it, but most images are ready very quickly.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What about my privacy? Are my images safe?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, your images are safe. Your photos are used only to create your image effect and are not shared with anyone. They are stored for a short time and then removed.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I make changes or try different versions of the same image?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, you can easily try again or change your text to get a new version. This helps you explore different looks without starting over.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Do I need to download anything to use Fooocus AI?
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>No download is needed. Fooocus AI works directly in your web browser. Just open the page, upload a photo or type a prompt, and start creating.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i class="fa-solid fa-crosshairs"></i> Fooocus AI
+                </div>
+                <p>High-fidelity AI image generation tool designed for precision and stability. Transform your vision into reality.</p>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#playground">Generator</a></li>
+                    <li><a href="#gallery">Gallery</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="#how-to-use">How to Use</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#" data-modal-target="privacy-modal">Privacy Policy</a></li>
+                    <li><a href="#" data-modal-target="terms-modal">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2024 Fooocus AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Privacy Policy</h3>
+                <button class="close-modal" data-modal-close="privacy-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>1. Data Collection</h4>
+                <p>We collect only the minimum data necessary: images you upload for processing (temporarily stored), basic usage analytics (non-personal), and browser type/device information.</p>
+                
+                <h4>2. Image Processing</h4>
+                <p>Your uploaded images are processed securely on our servers, automatically deleted within 24 hours, never shared with third parties, and not used for AI training without consent.</p>
+                
+                <h4>3. Data Security</h4>
+                <p>All data transmission is encrypted using SSL/TLS protocols.</p>
+                
+                <h4>4. Cookies</h4>
+                <p>We use essential cookies only for site functionality.</p>
+                
+                <h4>5. Your Rights</h4>
+                <p>You have the right to request deletion of any stored data.</p>
+                
+                <p><strong>Last Updated:</strong> 2024</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Terms of Service</h3>
+                <button class="close-modal" data-modal-close="terms-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>1. Acceptance of Terms</h4>
+                <p>By using this service, you agree to these Terms.</p>
+                
+                <h4>2. Service Description</h4>
+                <p>This service provides AI-powered image transformation. Provided "as-is" without warranties.</p>
+                
+                <h4>3. Acceptable Use</h4>
+                <p>You agree NOT to upload: illegal or unlawful content, explicit, pornographic, or obscene material, content depicting violence or harm, or images you do not have rights to use.</p>
+                
+                <h4>4. Intellectual Property</h4>
+                <p>You retain full ownership of your original images. Generated effects are royalty-free for personal and commercial use.</p>
+                
+                <h4>5. Limitation of Liability</h4>
+                <p>We are not liable for any damages arising from the use of this service.</p>
+                
+                <p><strong>Last Updated:</strong> 2024</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
